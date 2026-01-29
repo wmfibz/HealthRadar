@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPS Reporter</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background-color: #f0f0f0; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: inline-block; max-width: 400px; width: 100%; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        #status { margin-top: 20px; color: #555; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>📡 Send Location</h2>
+        <p>Enter your name and click send to report your current GPS position.</p>
+        
+        <input type="text" id="username" placeholder="Enter your name (e.g. John Doe)" />
+        <button id="sendBtn" onclick="sendLocation()">Send My Location</button>
+
+        <div id="status"></div>
+    </div>
+
+    <script>
+        function sendLocation() {
+            const statusDiv = document.getElementById('status');
+            const name = document.getElementById('username').value.trim();
+            const btn = document.getElementById('sendBtn');
+
+            if (!name) {
+                statusDiv.innerText = "Please enter your name first.";
+                statusDiv.className = "error";
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                statusDiv.innerText = "Geolocation is not supported by your browser.";
+                statusDiv.className = "error";
+                return;
+            }
+
+            statusDiv.innerText = "Locating...";
+            statusDiv.className = "";
+            btn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const data = {
+                        name: name,
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude
+                    };
+
+                    statusDiv.innerText = "Sending data...";
+
+                    fetch('index.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        statusDiv.innerText = "Success! Location sent.";
+                        statusDiv.className = "success";
+                        btn.disabled = false;
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        statusDiv.innerText = "Error sending data to server.";
+                        statusDiv.className = "error";
+                        btn.disabled = false;
+                    });
+                },
+                (error) => {
+                    let msg = "Error getting location.";
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED: msg = "User denied the request for Geolocation."; break;
+                        case error.POSITION_UNAVAILABLE: msg = "Location information is unavailable."; break;
+                        case error.TIMEOUT: msg = "The request to get user location timed out."; break;
+                    }
+                    statusDiv.innerText = msg;
+                    statusDiv.className = "error";
+                    btn.disabled = false;
+                }
+            );
+        }
+    </script>
+</body>
+</html>

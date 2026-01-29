@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">HealthRadar</string>
+    <string name="menu_home">Home (Map)</string>
+    <string name="menu_gallery">About Us</string>
+    <string name="menu_logout">Logout</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+</resources>
